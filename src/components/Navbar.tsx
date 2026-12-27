@@ -1,5 +1,5 @@
 import React from 'react';
-import { Disc, Search, FolderOpen, Shield, Download, CreditCard, HelpCircle, LogOut, User as UserIcon } from 'lucide-react';
+import { Disc, Search, FolderOpen, LogOut } from 'lucide-react';
 import { ActiveTab, UserProfile } from '../types';
 
 interface NavbarProps {
@@ -90,51 +90,9 @@ export default function Navbar({
       {/* Right Portion */}
       <div className="flex items-center gap-2 md:gap-6 shrink-0">
         
-        {/* Navigation Tabs (Premium, Support, Download) */}
-        <div className="hidden md:flex items-center gap-6 font-semibold text-xs text-gray-400 uppercase tracking-wider" id="navbar-nav-tabs">
-          <button
-            onClick={() => setActiveTab('premium')}
-            className={`flex items-center gap-1.5 transition-colors hover:text-white ${
-              activeTab === 'premium' ? 'text-[#E8B54D] font-bold' : ''
-            }`}
-          >
-            <CreditCard className="w-3.5 h-3.5" />
-            <span>Premium</span>
-          </button>
-          
-          <button
-            onClick={() => setActiveTab('support')}
-            className={`flex items-center gap-1.5 transition-colors hover:text-white ${
-              activeTab === 'support' ? 'text-[#E8B54D] font-bold' : ''
-            }`}
-          >
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>Support</span>
-          </button>
-          
-          <button
-            onClick={() => setActiveTab('download')}
-            className={`flex items-center gap-1.5 transition-colors hover:text-white ${
-              activeTab === 'download' ? 'text-[#E8B54D] font-bold' : ''
-            }`}
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download</span>
-          </button>
-        </div>
 
         {/* Auth status display or login trigger */}
         <div className="flex items-center gap-2 md:gap-3" id="navbar-auth-controls">
-          <button
-            onClick={() => setActiveTab('install')}
-            className={`hidden sm:inline-block px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-transform hover:scale-105 ${
-              activeTab === 'install' 
-                ? 'bg-[#E8B54D] text-[#121212]' 
-                : 'text-gray-300 hover:text-white bg-[#181818]'
-            }`}
-          >
-            Install App
-          </button>
 
           {user ? (
             <div className="flex items-center gap-2 md:gap-3 bg-[#181818] pl-2 md:pl-3 pr-1.5 md:pr-2 py-1 md:py-1.5 rounded-full border border-[#282828]" id="profile-container">

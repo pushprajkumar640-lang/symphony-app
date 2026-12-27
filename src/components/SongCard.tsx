@@ -41,13 +41,15 @@ export default function SongCard({
       id={`song-card-${song.id}`}
     >
       {/* Thumbnail and Hover Play button */}
-      <div className="relative w-full aspect-square rounded-md overflow-hidden shadow-lg shadow-black/50" id="card-thumbnail-container">
-        <img 
-          src={song.songImage} 
-          alt={song.songName} 
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          referrerPolicy="no-referrer"
-        />
+     <div className="relative w-full aspect-square rounded-md shadow-lg shadow-black/50" id="card-thumbnail-container">
+               <div className="w-full h-full rounded-md overflow-hidden">
+          <img 
+            src={song.songImage} 
+            alt={song.songName} 
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            referrerPolicy="no-referrer"
+          />
+        </div>
 
         {/* Glow Overlay */}
         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
@@ -88,16 +90,22 @@ export default function SongCard({
               <Plus className="w-3.5 h-3.5" />
             </button>
             {showDropdown && (
-              <div 
-                className="absolute right-0 mt-1 w-40 bg-[#1f1f1f] rounded-lg border border-[#333] shadow-xl py-1 z-30"
+                           <div 
+                className="absolute right-0 top-full mt-2 w-48 max-h-56 overflow-y-auto bg-[#1f1f1f] rounded-xl border border-[#333] shadow-2xl py-1 z-[100]"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="px-2.5 py-1.5 text-[9px] font-extrabold text-gray-400 uppercase tracking-widest border-b border-[#2d2d2d]">Add to Playlist</div>
+                <div className="sticky top-0 px-3 py-2 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest border-b border-[#2d2d2d] bg-[#1f1f1f]">
+                  Add to Playlist
+                </div>
+
                 {playlists.length === 0 ? (
-                  <div className="px-3 py-2 text-[10px] text-gray-500 italic">No custom playlists</div>
+                  <div className="px-3 py-3 text-xs text-gray-500 italic">
+                    No custom playlists
+                  </div>
                 ) : (
                   playlists.map((pl) => {
                     const alreadyIn = pl.songs.some((s) => s.id === song.id);
+
                     return (
                       <button
                         key={pl.id}
@@ -105,10 +113,10 @@ export default function SongCard({
                           onAddToPlaylist(pl.id, song);
                           setShowDropdown(false);
                         }}
-                        className="w-full px-3 py-1.5 text-left text-[11px] text-gray-300 hover:bg-[#282828] hover:text-[#E8B54D] flex items-center justify-between"
+                        className="w-full px-3 py-2.5 text-left text-xs text-gray-300 hover:bg-[#282828] hover:text-[#E8B54D] flex items-center justify-between gap-2"
                       >
                         <span className="truncate">{pl.name}</span>
-                        {alreadyIn && <Check className="w-3 h-3 text-[#E8B54D]" />}
+                        {alreadyIn && <Check className="w-3.5 h-3.5 text-[#E8B54D] shrink-0" />}
                       </button>
                     );
                   })

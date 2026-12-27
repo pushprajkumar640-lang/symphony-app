@@ -37,6 +37,7 @@ export default function MusicPlayer({
   const [duration, setDuration] = useState(160);
   const [volume, setVolume] = useState(80);
   const [isMuted, setIsMuted] = useState(false);
+  const [isSeeking, setIsSeeking] = useState(false);
   const timerRef = useRef<number | null>(null);
 
   // Hook up next song event from the audio engine
@@ -64,15 +65,18 @@ export default function MusicPlayer({
     setDuration(160);
   }, [currentSong]);
 
-  useEffect(() => {
-    // Poll actual progress values from audioEngine
+   useEffect(() => {
     timerRef.current = window.setInterval(() => {
       const d = audioEngine.getDuration();
       const t = audioEngine.getCurrentTime();
+
       if (!isNaN(d) && d > 0) {
         setDuration(Math.floor(d));
       }
-      setCurrentTime(Math.floor(t));
+
+      if (!isSeeking) {
+        setCurrentTime(Math.floor(t));
+      }
     }, 250);
 
     return () => {
@@ -80,7 +84,7 @@ export default function MusicPlayer({
         clearInterval(timerRef.current);
       }
     };
-  }, [isPlaying, currentSong]);
+  }, [isPlaying, currentSong, isSeeking]);
 
   // Handle Volume change
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,13 +127,22 @@ export default function MusicPlayer({
   return (
     <div className="fixed bottom-0 left-0 right-0 h-20 md:h-24 bg-[#121212]/95 backdrop-blur-md border-t border-[#242424] px-4 md:px-6 flex items-center justify-between z-40 shadow-2xl" id="symphony-now-playing-bar">
       
-      {/* Absolute top progress line for mobile */}
-      <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-[#222] md:hidden" id="mobile-progress-tracker">
-        <div 
-          className="h-full bg-[#E8B54D] transition-all duration-300" 
-          style={{ width: `${progressPercentage}%` }} 
-        />
-      </div>
+           {/* Mobile Seek Progress Bar */}
+      <input
+        type="range"
+        min="0"
+        max={duration > 0 ? duration : 1}
+        value={Math.min(currentTime, duration)}
+        onPointerDown={() => setIsSeeking(true)}
+        onPointerUp={() => setIsSeeking(false)}
+        onPointerCancel={() => setIsSeeking(false)}
+        onChange={handleProgressChange}
+        className="absolute top-0 left-0 right-0 w-full h-2 md:hidden appearance-none cursor-pointer z-50 bg-[#333] accent-[#E8B54D] touch-pan-y"
+        style={{
+          background: `linear-gradient(to right, #E8B54D ${progressPercentage}%, #333 ${progressPercentage}%)`
+        }}
+        id="mobile-progress-tracker"
+      />
 
       {/* Track Details */}
       <div className="flex items-center gap-2.5 md:gap-4 flex-1 md:flex-initial md:w-[280px] min-w-0" id="player-track-info">
@@ -241,6 +254,8 @@ export default function MusicPlayer({
               max={duration}
               value={currentTime}
               onChange={handleProgressChange}
+              onPointerDown={() => setIsSeeking(true)}
+              onPointerUp={() => setIsSeeking(false)}
               className="w-full h-1 bg-[#333] rounded-lg appearance-none cursor-pointer outline-none focus:outline-none focus:ring-0 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:opacity-0 [&::-webkit-slider-thumb]:group-hover:opacity-100 [&::-webkit-slider-thumb]:transition-opacity"
               style={{
                 background: `linear-gradient(to right, #E8B54D 0%, #E8B54D ${progressPercentage}%, #333 ${progressPercentage}%, #333 100%)`
